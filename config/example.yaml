@@ -1,0 +1,31 @@
+# Example config. Copy to config/<subject>.local.yaml (git-ignored) and fill in your paths.
+# Paths may use ~ and a {section} placeholder that is replaced by the section number.
+paths:
+  subject: "SUBJECT_ID"      # can be overridden with --subject; the three input paths below default to ./data/<subject>/ (see data/README.md)
+  # Uncomment and edit only if your files are somewhere else:
+  # aligned_tif: /path/to/aligned_images/section_{section}_aligned.tif        # 2+ channel tif, [row, col]; channel 0 = DAPI, 1 = WFA
+  # cell_info: /path/to/CELL_INFO/section_{section}_cell_mapp_with_pnn.csv    # one row per Xenium cell (see docs/inputs.md)
+  # xenium_zip: /path/to/xenium/section_{section}.zarr.zip                    # spatialdata zarr with labels/nucleus_labels and labels/cell_labels
+  out_dir: ./output
+
+detector:
+  repo: ./detector                                  # created by scripts/setup_detector.sh
+  python: /path/to/envs/cpn/bin/python              # python of the detector environment (python 3.8, torch 1.11)
+  run_dir: pretrained/pnn_v2_fasterrcnn_640
+  device: cpu
+
+# DAPI nucleus step (Cellpose, every section). Create the environment with scripts/setup_cellpose.sh.
+dapi:
+  enabled: true
+  python: /path/to/cellpose-env/bin/python          # python of the Cellpose environment
+  # mask_path: /path/to/dapi_masks/section_{section}_nuclei.tif   # optional: use your own label masks instead of running Cellpose
+  model: cpsam_v2            # Cellpose-SAM v2 (default of the pinned Cellpose 4.2.1.1)
+  device: cpu                # the Apple GPU backend crashed with the pinned torch
+  min_iou: 0.3               # a cell is kept (keep_dapi_iou) if one of its nuclei overlaps a DAPI nucleus at IoU >= this
+  only_iou: 0.1              # best IoU below this = the nucleus has no counterpart in the other method
+  warn_dapi_only_blocks: 20  # section warning when this many 100 px blocks hold DAPI nuclei with no Xenium nucleus
+
+# Matching settings (these are also the defaults). Both were chosen by reviewing galleries (docs/decisions.md).
+match:
+  ring_pick_fraction: 0.8   # rings within 80% of the best ring are tied; the tied nucleus nearest the box centre wins
+  max_net_offset: 0.5       # normalised net offset above this -> pnn_status 'flagged' (0 disables)

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pnn_align"
+version = "0.3.0"
+description = "Stage 1: PNN detection, PNN-to-Xenium-cell matching and a DAPI nucleus agreement check"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scipy", "tifffile", "zarr>=3", "pyyaml", "pillow"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+pnn_align = "pnn_align.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["data: needs the real development data on disk (skipped otherwise)"]

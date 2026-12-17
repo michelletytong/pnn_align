@@ -1,0 +1,22 @@
+# results and data never go in the repo
+output/
+# input data goes in data/ (only its README is tracked)
+data/*
+!data/README.md
+detector/
+*.tif
+*.tiff
+*.zarr
+*.zip
+# real per-cell results and detections from the development dataset: used by the local regression tests only
+tests/data/expected_cells_s*.csv
+tests/data/PNNfcnn_raw_s*.csv
+# local configs point at private data paths
+config/*.local.yaml
+# python / tooling
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+.DS_Store
+cellpose-env/
