@@ -314,6 +314,14 @@ Things to keep in mind:
   our development dataset; the matching tie-break was reviewed on the same two sections; the net-offset cutoff was reviewed on
   galleries across all sections. Details and what remains unverified: [docs/decisions.md](docs/decisions.md).
 
+## How this was developed
+
+The code was written with the help of Claude (Anthropic) in Claude Code, and every decision about thresholds and rules was reviewed by
+the data owner (see [docs/decisions.md](docs/decisions.md)). The pre-publication checks used the
+[reproducible-bio skill](https://github.com/michelletytong/reproducible-bio), which follows the code-sharing guidelines of
+Abdill, Talarico and Grieneisen (2024), "A how-to guide for code sharing in biology", PLOS Biology 22(9):e3002815
+([doi:10.1371/journal.pbio.3002815](https://doi.org/10.1371/journal.pbio.3002815)).
+
 ## Credits and license
 
 Detection uses the pretrained Faster R-CNN of [ciampluca/counting_perineuronal_nets](https://github.com/ciampluca/counting_perineuronal_nets)
