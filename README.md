@@ -153,11 +153,17 @@ Xenium-only (drawn **cyan**). These mark possible folded, moved or damaged tissu
 
 ## Install
 
+**Quick way:** `scripts/check_system.sh` reports whether your computer has what is needed (it changes nothing), and
+`scripts/install.sh` then builds all three environments below, downloads and verifies the detector weights, and writes
+`config/my.local.yaml` with the paths filled in. It takes roughly 5-15 minutes and can be re-run safely. It does not install
+system software (git, conda, Python); if something is missing it tells you what to install. The manual steps follow, in case you
+prefer them.
+
 Three Python environments are involved, because the tools need different versions:
 
 | Environment | Python | Used for |
 |---|---|---|
-| pipeline | 3.10 or newer | the program itself |
+| pipeline | 3.10-3.13 | the program itself |
 | detector | 3.8 (with torch 1.11) | the PNN detector |
 | Cellpose | 3.12 | the DAPI nucleus step |
 
