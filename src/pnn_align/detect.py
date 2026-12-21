@@ -1,6 +1,6 @@
 """Run the pretrained PNN detector (ciampluca/counting_perineuronal_nets) as an external process.
 
-The detector needs an old stack (python 3.8 / torch 1.11), so it lives in its own conda env and is
+The detector needs an old stack (python 3.8 / torch 1.11), so it lives in its own environment and is
 called through its own predict.py. The only interface is: an 8-bit tif in, a CSV of boxes out.
 """
 from __future__ import annotations

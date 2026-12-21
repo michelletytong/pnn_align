@@ -1,4 +1,4 @@
-"""Cellpose worker. Runs INSIDE the Cellpose environment (scripts/setup_cellpose.sh), called by pnn_align as a subprocess.
+"""Cellpose worker. Runs INSIDE the Cellpose environment (scripts/install.py), called by pnn_align as a subprocess.
 
 It deliberately imports nothing from pnn_align, so the Cellpose environment does not need pnn_align installed.
 Interface: a tif + channel in, a uint32 label tif (0 = background) and a small json with versions/settings out.

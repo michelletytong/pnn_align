@@ -153,37 +153,80 @@ Xenium-only (drawn **cyan**). These mark possible folded, moved or damaged tissu
 
 ## Install
 
-**Quick way:** `scripts/check_system.sh` reports whether your computer has what is needed (it changes nothing), and
-`scripts/install.sh` then builds all three environments below, downloads and verifies the detector weights, and writes
-`config/my.local.yaml` with the paths filled in. It takes roughly 5-15 minutes and can be re-run safely. It does not install
-system software (git, conda, Python); if something is missing it tells you what to install. The manual steps follow, in case you
-prefer them.
+One command sets up everything, on macOS, Linux and Windows. The only thing you need beforehand is
+[git](https://git-scm.com/downloads), plus either [uv](https://docs.astral.sh/uv/getting-started/installation/) or any Python 3.8+
+to start the installer:
 
-Three Python environments are involved, because the tools need different versions:
+```bash
+uv run --no-project scripts/install.py      # if you have uv
+python3 scripts/install.py                  # if you have Python instead (Windows: py scripts\install.py)
+```
 
-| Environment | Python | Used for |
-|---|---|---|
-| pipeline | 3.10-3.13 | the program itself |
-| detector | 3.8 (with torch 1.11) | the PNN detector |
-| Cellpose | 3.12 | the DAPI nucleus step |
+To see what your computer has first, without changing anything, add `--check`.
 
-The detector and Cellpose are called as external processes (`detector.python` and `dapi.python` in the config).
+The installer takes roughly 5-15 minutes and about 5 GB of disk, and can be re-run safely. It:
+
+1. checks disk space, memory, git and uv. If uv is missing it downloads a pinned, checksum-verified copy into `.tools/` in this
+   folder. Nothing is installed system-wide.
+2. builds the three environments below. uv supplies the exact Python each one needs, using one already on your machine or
+   downloading a private copy, so you do not need conda or any particular Python.
+3. fetches the detector code into `detector/`, at the commit used for the published results, and downloads and verifies the
+   pretrained weights (about 330 MB).
+4. writes `config/my.local.yaml` with the environment paths filled in (an existing file is never overwritten).
+5. runs the tests on synthetic data.
+
+| Environment | Folder | Python | Used for |
+|---|---|---|---|
+| pipeline | `.venv` | 3.13 | the program itself (`envs/pipeline-requirements.txt`) |
+| detector | `detector-env` | 3.8 (with torch 1.11) | the PNN detector (`envs/detector-requirements.txt`) |
+| Cellpose | `cellpose-env` | 3.12 | the DAPI nucleus step (`envs/cellpose-requirements.txt`) |
+
+Three environments are needed because the tools require different versions. The detector and Cellpose are called as external
+processes (`detector.python` and `dapi.python` in the config).
+
+Options and things to know:
+
+- `--only pipeline,detector-env,detector,cellpose` installs just the parts you list. `--no-test` skips the tests.
+- An environment folder that already exists with a different Python is left alone and reported. Add `--recreate` to rebuild it.
+- `--uninstall` deletes the three environments, `detector/` and `.tools/` after asking (with `--only`, just those parts). It
+  leaves your configs, `data/`, `output/`, the Cellpose weights in `~/.cellpose/models` and uv's own downloads alone.
+- **Linux:** torch is installed as the CPU build, which is what the pipeline uses by default. Add `--gpu` for the CUDA builds.
+- **C++ compiler (optional):** two packages of the detector environment (`torchsort`, `cffi`) have to be compiled on some
+  platforms. PNN detection does not use them. The installer tests the compiler first by building a small program. If there is
+  none, or it does not work, it says so and leaves those packages out. If the compiler works, any install error stops the
+  installer; nothing is skipped silently. `--no-compile` leaves them out on purpose.
+- **Windows:** the installer has been tested on macOS (Apple silicon) and Linux (x86_64). On Windows it has not been tested yet.
+
+### Manual install with conda
+
+If you prefer conda (or your cluster provides it), you can build the three environments yourself. The pipeline only needs the path
+of each environment's Python in the config, so it does not matter which tool created them.
 
 ```bash
 # 1. the pipeline
-python -m venv .venv && source .venv/bin/activate
+conda create -y -n pnn_align python=3.13 && conda activate pnn_align
 pip install -r envs/pipeline-requirements.txt && pip install -e .
 
-# 2. the detector environment (exact versions in envs/detector-requirements.txt)
-conda create -n cpn python=3.8 && conda activate cpn
-pip install -r envs/detector-requirements.txt      # CPU torch: add --extra-index-url https://download.pytorch.org/whl/cpu
+# 2. the detector. torch must go in first: torchsort is built from source and needs it
+conda create -y -n pnn_detector python=3.8 && conda activate pnn_detector
+pip install torch==1.11.0 torchvision==0.12.0      # Linux, CPU only: add --extra-index-url https://download.pytorch.org/whl/cpu
+pip install -r envs/detector-requirements.txt      # same --extra-index-url here if you used it above
 
-# 3. the detector code at the commit used for the published results + verified pretrained weights (~330 MB)
-scripts/setup_detector.sh detector
+# 3. Cellpose
+conda create -y -n pnn_cellpose python=3.12 && conda activate pnn_cellpose
+pip install -r envs/cellpose-requirements.txt
 
-# 4. the Cellpose environment for the DAPI nucleus step (exact versions in envs/cellpose-requirements.txt; needs python3.12)
-scripts/setup_cellpose.sh cellpose-env        # then set dapi.python: <repo>/cellpose-env/bin/python in your config
+# 4. the detector code and verified weights (this part of the installer uses neither uv nor conda)
+python scripts/install.py --only detector
 ```
+
+Then copy `config/example.yaml` to `config/my.local.yaml` and set `detector.python` and `dapi.python` to the two interpreters
+(`conda run -n pnn_detector which python` and `conda run -n pnn_cellpose which python` print them), and run the pipeline from the
+`pnn_align` environment.
+
+Step 2 needs a working C++ compiler for `torchsort` (and for `cffi` on Apple silicon). Without one, delete the `torchsort` and
+`cffi` lines from a copy of `envs/detector-requirements.txt` and add `--no-deps` to that install; PNN detection does not use them.
+The installer's other fixes (such as torch 1.11 on Linux with glibc 2.41 or newer) are not applied on this route.
 
 The Cellpose-SAM v2 weights (`cpsam_v2`, about 1.2 GB) are downloaded by Cellpose itself on first use and cached in
 `~/.cellpose/models`. Their SHA-256 hash (recorded in every `dapi_segmentation.json`) was
