@@ -24,6 +24,4 @@ detector-env/
 # uv, when the installer had to download it
 .tools/
 envs/detector-env/
-# uv, when the installer had to download it
-.tools/
 envs/python3.12/
