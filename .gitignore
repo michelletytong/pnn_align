@@ -20,5 +20,10 @@ __pycache__/
 .venv/
 .DS_Store
 cellpose-env/
+detector-env/
+# uv, when the installer had to download it
+.tools/
 envs/detector-env/
+# uv, when the installer had to download it
+.tools/
 envs/python3.12/

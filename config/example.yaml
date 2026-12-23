@@ -9,15 +9,15 @@ paths:
   out_dir: ./output
 
 detector:
-  repo: ./detector                                  # created by scripts/setup_detector.sh
-  python: /path/to/envs/cpn/bin/python              # python of the detector environment (python 3.8, torch 1.11)
+  repo: ./detector                                  # created by scripts/install.py
+  python: /path/to/envs/cpn/bin/python              # python of the detector environment (python 3.8, torch 1.11); filled in by scripts/install.py
   run_dir: pretrained/pnn_v2_fasterrcnn_640
   device: cpu
 
-# DAPI nucleus step (Cellpose, every section). Create the environment with scripts/setup_cellpose.sh.
+# DAPI nucleus step (Cellpose, every section). Create the environment with scripts/install.py.
 dapi:
   enabled: true
-  python: /path/to/cellpose-env/bin/python          # python of the Cellpose environment
+  python: /path/to/cellpose-env/bin/python          # python of the Cellpose environment; filled in by scripts/install.py
   # mask_path: /path/to/dapi_masks/section_{section}_nuclei.tif   # optional: use your own label masks instead of running Cellpose
   model: cpsam_v2            # Cellpose-SAM v2 (default of the pinned Cellpose 4.2.1.1)
   device: cpu                # the Apple GPU backend crashed with the pinned torch

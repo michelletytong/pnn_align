@@ -8,7 +8,7 @@ left out on purpose: the evidence is described in words, and the parameter value
 
 ## 1. Detector
 - **Choice:** the pretrained Faster R-CNN `pnn_v2_fasterrcnn_640` from ciampluca/counting_perineuronal_nets (commit and
-  weights checksum in `scripts/setup_detector.sh`), applied unchanged. It was tried on our slide-scanner images before any training.
+  weights checksum in `scripts/install.py`), applied unchanged. It was tried on our slide-scanner images before any training.
 - **Evidence:** on a first section the high-score ("red", score >= 0.5) boxes were reviewed and judged to be PNNs. The lower-score
   boxes ("yellow") are a mix of real and not-real PNNs, and the mix depends on the section (reviewed on two sections).
 - **Input detail:** the detector needs 8-bit input; on 16-bit input it returned nothing. Its score is not a probability and

@@ -107,7 +107,7 @@ class MatchConfig:
 class DapiConfig:
     """Histology-DAPI nucleus segmentation (Cellpose) and its agreement with the Xenium nuclei. Runs on every section."""
     enabled: bool = True
-    python: str = ""                  # python of the Cellpose environment (scripts/setup_cellpose.sh); not needed if mask_path is set
+    python: str = ""                  # python of the Cellpose environment (scripts/install.py); not needed if mask_path is set
     worker: str = ""                  # optional replacement for the built-in worker script (used by the tests)
     model: str = "cpsam_v2"           # Cellpose-SAM v2, the default model of the pinned Cellpose 4.2.1.1 (NOT the older "cpsam" file)
     diameter: float | None = None     # None = Cellpose default; a fixed diameter was slower with no gain on the pilot sections
