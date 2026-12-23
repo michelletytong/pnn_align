@@ -408,6 +408,9 @@ def part_detector(a):
     need("git", "Install git (https://git-scm.com/downloads) and rerun.")
     target = ROOT / "detector"
     if not (target / ".git").is_dir():
+        if target.exists() and any(target.iterdir()):
+            raise InstallError(f"{target} exists but is not a git clone (an interrupted earlier run?). "
+                               f"Delete that folder and rerun with --only detector.")
         run(["git", "clone", DETECTOR_REPO, target])
     run(["git", "-C", target, "checkout", "--quiet", DETECTOR_COMMIT])
 
